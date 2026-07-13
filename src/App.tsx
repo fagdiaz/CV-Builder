@@ -1,7 +1,20 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, type ChangeEvent } from 'react';
 import { useReactToPrint } from 'react-to-print';
-import { CVData } from './types/resume';
+import type { AccentTheme, CVData } from './types/resume';
 import { initialData } from './data/initialData';
+import { buildPdfFilename, buildPdfTitle } from './utils/pdfNaming';
+import {
+  CURRENT_CV_STORAGE_KEY,
+  LOCAL_PRESETS_STORAGE_KEY,
+  THEME_STORAGE_KEY,
+  emptyData,
+  parsePreset,
+  parsePresetList,
+  sanitizeCVData,
+  slugifyPresetId,
+  upsertPresets,
+  type CVPreset,
+} from './utils/cvData';
 
 // UI components
 import { Button } from './components/ui/Button';
@@ -16,116 +29,14 @@ import { SkillsLanguagesForm } from './components/editor/SkillsLanguagesForm';
 // Resume Preview
 import { ResumePreview } from './components/resume/ResumePreview';
 
-export type AccentTheme = 'graphite' | 'deepTeal' | 'navyInk' | 'mutedOlive';
-
-const LOCAL_STORAGE_KEY = 'cv_builder_mvp_data';
-
-const emptyData: CVData = {
-  personalInfo: {
-    name: '',
-    title: '',
-    email: '',
-    phone: '',
-    location: '',
-    linkedin: '',
-    github: '',
-    website: ''
-  },
-  summary: '',
-  experience: [],
-  education: [],
-  projects: [],
-  skills: [],
-  languages: []
-};
-const sanitizeAndValidateCVData = (data: any): CVData => {
-  const safePersonalInfo = {
-    name: typeof data?.personalInfo?.name === 'string' ? data.personalInfo.name.substring(0, 100) : '',
-    title: typeof data?.personalInfo?.title === 'string' ? data.personalInfo.title.substring(0, 100) : '',
-    email: typeof data?.personalInfo?.email === 'string' ? data.personalInfo.email.substring(0, 100) : '',
-    phone: typeof data?.personalInfo?.phone === 'string' ? data.personalInfo.phone.substring(0, 50) : '',
-    location: typeof data?.personalInfo?.location === 'string' ? data.personalInfo.location.substring(0, 100) : '',
-    linkedin: typeof data?.personalInfo?.linkedin === 'string' ? data.personalInfo.linkedin.substring(0, 100) : '',
-    github: typeof data?.personalInfo?.github === 'string' ? data.personalInfo.github.substring(0, 100) : '',
-    website: typeof data?.personalInfo?.website === 'string' ? data.personalInfo.website.substring(0, 100) : ''
-  };
-
-  const safeSummary = typeof data?.summary === 'string' ? data.summary.substring(0, 2000) : '';
-
-  const safeExperience = Array.isArray(data?.experience) 
-    ? data.experience.map((exp: any, index: number) => ({
-        id: typeof exp?.id === 'string' ? exp.id : `exp-imported-${index}-${Date.now()}`,
-        company: typeof exp?.company === 'string' ? exp.company.substring(0, 100) : '',
-        role: typeof exp?.role === 'string' ? exp.role.substring(0, 100) : '',
-        startDate: typeof exp?.startDate === 'string' ? exp.startDate.substring(0, 30) : '',
-        endDate: typeof exp?.endDate === 'string' ? exp.endDate.substring(0, 30) : '',
-        location: typeof exp?.location === 'string' ? exp.location.substring(0, 100) : '',
-        description: typeof exp?.description === 'string' ? exp.description.substring(0, 2000) : '',
-        hidden: typeof exp?.hidden === 'boolean' ? exp.hidden : false
-      }))
-    : [];
-
-  const safeEducation = Array.isArray(data?.education) 
-    ? data.education.map((edu: any, index: number) => ({
-        id: typeof edu?.id === 'string' ? edu.id : `edu-imported-${index}-${Date.now()}`,
-        institution: typeof edu?.institution === 'string' ? edu.institution.substring(0, 100) : '',
-        degree: typeof edu?.degree === 'string' ? edu.degree.substring(0, 100) : '',
-        startDate: typeof edu?.startDate === 'string' ? edu.startDate.substring(0, 30) : '',
-        endDate: typeof edu?.endDate === 'string' ? edu.endDate.substring(0, 30) : '',
-        location: typeof edu?.location === 'string' ? edu.location.substring(0, 100) : '',
-        description: typeof edu?.description === 'string' ? edu.description.substring(0, 2000) : '',
-        hidden: typeof edu?.hidden === 'boolean' ? edu.hidden : false
-      }))
-    : [];
-
-  const safeProjects = Array.isArray(data?.projects) 
-    ? data.projects.map((proj: any, index: number) => ({
-        id: typeof proj?.id === 'string' ? proj.id : `proj-imported-${index}-${Date.now()}`,
-        name: typeof proj?.name === 'string' ? proj.name.substring(0, 100) : '',
-        role: typeof proj?.role === 'string' ? proj.role.substring(0, 100) : '',
-        startDate: typeof proj?.startDate === 'string' ? proj.startDate.substring(0, 30) : '',
-        endDate: typeof proj?.endDate === 'string' ? proj.endDate.substring(0, 30) : '',
-        url: typeof proj?.url === 'string' ? proj.url.substring(0, 100) : '',
-        description: typeof proj?.description === 'string' ? proj.description.substring(0, 2000) : '',
-        hidden: typeof proj?.hidden === 'boolean' ? proj.hidden : false
-      }))
-    : [];
-
-  const safeSkills = Array.isArray(data?.skills) 
-    ? data.skills.map((s: any, index: number) => ({
-        id: typeof s?.id === 'string' ? s.id : `sk-imported-${index}-${Date.now()}`,
-        name: typeof s?.name === 'string' ? s.name.substring(0, 50) : '',
-        hidden: typeof s?.hidden === 'boolean' ? s.hidden : false
-      })).filter((s: any) => s.name !== '')
-    : [];
-
-  const safeLanguages = Array.isArray(data?.languages) 
-    ? data.languages.map((l: any, index: number) => ({
-        id: typeof l?.id === 'string' ? l.id : `lang-imported-${index}-${Date.now()}`,
-        name: typeof l?.name === 'string' ? l.name.substring(0, 50) : '',
-        level: typeof l?.level === 'string' ? l.level.substring(0, 50) : '',
-        hidden: typeof l?.hidden === 'boolean' ? l.hidden : false
-      })).filter((l: any) => l.name !== '')
-    : [];
-
-  return {
-    personalInfo: safePersonalInfo,
-    summary: safeSummary,
-    experience: safeExperience,
-    education: safeEducation,
-    projects: safeProjects,
-    skills: safeSkills,
-    languages: safeLanguages
-  };
-};
-
 function App() {
+  const isAtsPdfMode = new URLSearchParams(window.location.search).has('ats-pdf');
+  const hadStoredCurrentRef = useRef(Boolean(localStorage.getItem(CURRENT_CV_STORAGE_KEY)));
   const [cvData, setCvData] = useState<CVData>(() => {
-    const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+    const saved = localStorage.getItem(CURRENT_CV_STORAGE_KEY);
     if (saved) {
       try {
-        const parsed = JSON.parse(saved);
-        return sanitizeAndValidateCVData(parsed);
+        return sanitizeCVData(JSON.parse(saved));
       } catch (e) {
         console.error('Error loading saved CV data, resetting.', e);
       }
@@ -133,14 +44,74 @@ function App() {
     return initialData;
   });
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const presetInputRef = useRef<HTMLInputElement>(null);
   const resumeRef = useRef<HTMLDivElement>(null);
-  const [activeTheme, setActiveTheme] = useState<AccentTheme>('graphite');
+  const [browserPresets, setBrowserPresets] = useState<CVPreset[]>(() => {
+    try {
+      return parsePresetList(JSON.parse(localStorage.getItem(LOCAL_PRESETS_STORAGE_KEY) ?? '[]'));
+    } catch {
+      return [];
+    }
+  });
+  const [filePresets, setFilePresets] = useState<CVPreset[]>([]);
+  const localPresets = upsertPresets(filePresets, browserPresets);
+  const [selectedPresetId, setSelectedPresetId] = useState(() => localPresets[0]?.id ?? '');
+  const [activeTheme, setActiveTheme] = useState<AccentTheme>(() => {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    return savedTheme === 'deepTeal' || savedTheme === 'navyInk' || savedTheme === 'mutedOlive'
+      ? savedTheme
+      : 'graphite';
+  });
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [pdfExportError, setPdfExportError] = useState('');
 
   // Auto-save to localStorage
   useEffect(() => {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(cvData));
+    localStorage.setItem(CURRENT_CV_STORAGE_KEY, JSON.stringify(cvData));
   }, [cvData]);
+
+  useEffect(() => {
+    localStorage.setItem(LOCAL_PRESETS_STORAGE_KEY, JSON.stringify(browserPresets));
+  }, [browserPresets]);
+
+  useEffect(() => {
+    if (isAtsPdfMode) return;
+    let cancelled = false;
+
+    const loadPrivatePresets = async () => {
+      try {
+        const response = await fetch('/api/local-presets', { cache: 'no-store' });
+        if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return;
+        const payload = await response.json() as { presets?: unknown };
+        const privatePresets = parsePresetList(payload.presets);
+        if (cancelled || privatePresets.length === 0) return;
+
+        setFilePresets(privatePresets);
+        const defaultPreset = privatePresets.find((preset) => preset.default) ?? privatePresets[0];
+        setSelectedPresetId(defaultPreset.id);
+        if (!hadStoredCurrentRef.current) {
+          setCvData(structuredClone(defaultPreset.data));
+          hadStoredCurrentRef.current = true;
+        }
+      } catch (error) {
+        console.info('No se encontraron versiones privadas servidas localmente.', error);
+      }
+    };
+
+    void loadPrivatePresets();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAtsPdfMode]);
+
+  useEffect(() => {
+    localStorage.setItem(THEME_STORAGE_KEY, activeTheme);
+  }, [activeTheme]);
+
+  useEffect(() => {
+    if (!isAtsPdfMode) return;
+    document.title = buildPdfTitle(cvData.personalInfo.name, cvData.personalInfo.title);
+  }, [cvData.personalInfo.name, cvData.personalInfo.title, isAtsPdfMode]);
 
   // Printing handler using react-to-print hook
   const handlePrint = useReactToPrint({
@@ -150,55 +121,137 @@ function App() {
       : 'CV_Profesional',
   });
 
-  // Import JSON handler
-  const handleImportJSON = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      try {
-        const rawParsed = JSON.parse(event.target?.result as string);
-        const parsed = sanitizeAndValidateCVData(rawParsed);
-        if (parsed && parsed.personalInfo && (parsed.personalInfo.name || parsed.summary || parsed.experience.length > 0)) {
-          setCvData(parsed);
-          alert('¡Datos del CV cargados con éxito de forma segura!');
-        } else {
-          alert('El archivo no parece ser un JSON de CV compatible o está vacío.');
+  const handleExportPdf = async () => {
+    setIsExportingPdf(true);
+    setPdfExportError('');
+
+    try {
+      const response = await fetch('/api/export-pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: cvData, theme: activeTheme }),
+      });
+
+      if (!response.ok) {
+        const responseText = await response.text();
+        let result: { error?: string; phase?: string } = {};
+        try {
+          result = JSON.parse(responseText) as { error?: string; phase?: string };
+        } catch (parseError) {
+          console.error('La respuesta de error del exportador no es JSON valido.', parseError);
         }
-      } catch (err) {
-        alert('Error al leer el archivo JSON. Asegúrate de que tenga un formato correcto.');
+        const phase = result.phase ? `Fase ${result.phase}: ` : '';
+        throw new Error(`${phase}${result.error ?? responseText ?? 'No se pudo generar el PDF ATS.'}`);
       }
-    };
-    reader.readAsText(file);
-    // Reset file input value to allow uploading the same file again
-    if (e.target) e.target.value = '';
-  };
 
-  // Export JSON handler
-  const handleExportJSON = () => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(cvData, null, 2));
-    const downloadAnchor = document.createElement('a');
-    
-    const filename = cvData.personalInfo.name
-      ? `CV_${cvData.personalInfo.name.replace(/\s+/g, '_')}_data.json`
-      : 'cv_data.json';
+      const contentType = response.headers.get('Content-Type') ?? '';
+      if (!contentType.toLowerCase().includes('application/pdf')) {
+        throw new Error('El servidor respondio correctamente, pero no devolvio un archivo PDF.');
+      }
 
-    downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", filename);
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
-  };
-
-  // Restores sample data
-  const handleLoadSample = () => {
-    if (window.confirm('¿Quieres cargar el CV de ejemplo? Se sobrescribirá tu información actual.')) {
-      setCvData(initialData);
+      const pdfBlob = await response.blob();
+      const downloadUrl = URL.createObjectURL(pdfBlob);
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.href = downloadUrl;
+      downloadAnchor.download = buildPdfFilename(
+        cvData.personalInfo.name,
+        cvData.personalInfo.title,
+      );
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      URL.revokeObjectURL(downloadUrl);
+    } catch (error) {
+      setPdfExportError(error instanceof Error ? error.message : 'No se pudo generar el PDF ATS.');
+    } finally {
+      setIsExportingPdf(false);
     }
   };
 
-  // Resets to completely blank
+  const loadPreset = (preset: CVData, label: string) => {
+    if (window.confirm(`¿Quieres cargar ${label}? Se sobrescribirá tu información actual.`)) {
+      setCvData(structuredClone(preset));
+    }
+  };
+
+  const handleImportPresets = async (event: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = '';
+    if (files.length === 0) return;
+
+    const imported: CVPreset[] = [];
+    const rejected: string[] = [];
+    for (const file of files) {
+      try {
+        imported.push(parsePreset(JSON.parse(await file.text()), file.name.replace(/\.json$/i, '')));
+      } catch {
+        rejected.push(file.name);
+      }
+    }
+
+    if (imported.length > 0) {
+      setBrowserPresets((current) => upsertPresets(current, imported));
+      setSelectedPresetId(imported[0].id);
+    }
+    const summary = `${imported.length} versión(es) importada(s).`;
+    alert(rejected.length > 0 ? `${summary} No compatibles: ${rejected.join(', ')}.` : summary);
+  };
+
+  const handleSavePreset = () => {
+    const selected = localPresets.find((preset) => preset.id === selectedPresetId);
+    const suggestedLabel = selected?.label || cvData.personalInfo.title || 'Nueva versión';
+    const label = window.prompt('Nombre de la versión local:', suggestedLabel)?.trim();
+    if (!label) return;
+
+    const id = slugifyPresetId(label);
+    if (localPresets.some((preset) => preset.id === id)
+      && !window.confirm(`Ya existe "${label}". ¿Quieres actualizarla?`)) return;
+
+    const preset: CVPreset = {
+      version: 1,
+      id,
+      label,
+      data: structuredClone(cvData),
+      ...(selected?.id === id && selected.default ? { default: true } : {}),
+      ...(selected?.id === id && selected.ats ? { ats: structuredClone(selected.ats) } : {}),
+    };
+    setBrowserPresets((current) => upsertPresets(current, [preset]));
+    setSelectedPresetId(id);
+  };
+
+  const handleLoadSelectedPreset = () => {
+    const preset = localPresets.find((item) => item.id === selectedPresetId);
+    if (preset) loadPreset(preset.data, `la versión "${preset.label}"`);
+  };
+
+  const handleExportSelectedPreset = () => {
+    const preset = localPresets.find((item) => item.id === selectedPresetId);
+    if (!preset) return;
+    const blob = new Blob([JSON.stringify(preset, null, 2)], { type: 'application/json' });
+    const downloadUrl = URL.createObjectURL(blob);
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.href = downloadUrl;
+    downloadAnchor.download = `${preset.id}.json`;
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+    URL.revokeObjectURL(downloadUrl);
+  };
+
+  const handleDeleteSelectedPreset = () => {
+    const preset = localPresets.find((item) => item.id === selectedPresetId);
+    if (!preset) return;
+    if (!browserPresets.some((item) => item.id === preset.id)) {
+      alert('Esta versión proviene de presets.local. Elimina su archivo JSON para quitarla.');
+      return;
+    }
+    if (!window.confirm(`¿Quitar del navegador la versión "${preset.label}"?`)) return;
+    const remainingBrowserPresets = browserPresets.filter((item) => item.id !== preset.id);
+    const remaining = upsertPresets(filePresets, remainingBrowserPresets);
+    setBrowserPresets(remainingBrowserPresets);
+    setSelectedPresetId(remaining.find((item) => item.id === preset.id)?.id ?? remaining[0]?.id ?? '');
+  };
+
   const handleClearAll = () => {
     if (window.confirm('¿Estás seguro de que quieres limpiar todo el CV? Esto borrará permanentemente todo tu progreso actual.')) {
       setCvData(emptyData);
@@ -206,10 +259,10 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className={`min-h-screen lg:h-screen lg:overflow-hidden bg-slate-50 flex flex-col font-sans ${isAtsPdfMode ? 'ats-pdf-mode' : ''}`}>
       
       {/* Top Header / Control Bar - Hidden during printing */}
-      <header className="no-print sticky top-0 z-10 bg-slate-900 text-white px-4 py-3 md:px-6 shadow flex flex-col sm:flex-row items-center justify-between gap-3">
+      <header className="no-print sticky top-0 z-50 bg-slate-900 text-white px-4 py-3 md:px-6 shadow flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="text-center sm:text-left">
           <h1 className="text-base md:text-lg font-bold tracking-wide uppercase">
             CV Profesional
@@ -221,56 +274,32 @@ function App() {
         
         {/* Top bar controls */}
         <div className="flex flex-wrap items-center justify-center gap-2">
-          {/* Print button */}
+          {/* ATS PDF export */}
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={handleExportPdf}
+            disabled={isExportingPdf}
+            data-testid="export-ats-pdf"
+            className="!bg-slate-800 !text-white !border-slate-700 hover:!bg-slate-700 font-bold"
+          >
+            {isExportingPdf ? 'Generando PDF...' : 'Exportar PDF ATS'}
+          </Button>
+
           <Button
             type="button"
             variant="secondary"
             size="sm"
             onClick={handlePrint}
-            className="!bg-slate-800 !text-white !border-slate-700 hover:!bg-slate-700 font-bold"
-          >
-            Imprimir / Guardar PDF
-          </Button>
-
-          {/* Import JSON */}
-          <input
-            type="file"
-            accept=".json"
-            ref={fileInputRef}
-            onChange={handleImportJSON}
-            className="hidden"
-          />
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => fileInputRef.current?.click()}
             className="!bg-slate-800 !text-slate-200 !border-slate-700 hover:!bg-slate-700"
           >
-            Importar JSON
+            Imprimir
           </Button>
 
-          {/* Export JSON */}
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={handleExportJSON}
-            className="!bg-slate-800 !text-slate-200 !border-slate-700 hover:!bg-slate-700"
-          >
-            Exportar JSON
-          </Button>
-
-          {/* Load Sample */}
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={handleLoadSample}
-            className="!bg-slate-800 !text-slate-300 !border-slate-700 hover:!bg-slate-700"
-          >
-            Ejemplo
-          </Button>
+          {pdfExportError && (
+            <span className="text-xs text-red-300" role="alert">{pdfExportError}</span>
+          )}
 
           {/* Reset button */}
           <Button
@@ -286,10 +315,92 @@ function App() {
       </header>
 
       {/* Main Split Layout Workspace */}
-      <main className="flex-1 grid grid-cols-1 lg:grid-cols-2 overflow-hidden h-[calc(100vh-64px)] lg:h-[calc(100vh-56px)]">
+      <main className="min-h-0 flex-1 grid grid-cols-1 lg:grid-cols-2 overflow-hidden">
         
         {/* Left Side: Editor Form Panel - Hidden during printing */}
-        <section className="no-print p-4 md:p-6 overflow-y-auto custom-scrollbar space-y-6">
+        <section className="no-print min-h-0 p-4 md:p-6 overflow-y-auto custom-scrollbar space-y-6">
+
+          <section className="border-b border-slate-300 pb-4" aria-labelledby="local-presets-title">
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="min-w-52 flex-1">
+                <span id="local-presets-title" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Versiones locales
+                </span>
+                <select
+                  value={selectedPresetId}
+                  onChange={(event) => setSelectedPresetId(event.target.value)}
+                  data-testid="local-preset-select"
+                  className="h-8 w-full border border-slate-300 bg-white px-2 text-xs text-slate-800 shadow-sm focus:border-slate-500 focus:outline-none"
+                >
+                  <option value="">Sin versión seleccionada</option>
+                  {localPresets.map((preset) => (
+                    <option key={preset.id} value={preset.id}>{preset.label}</option>
+                  ))}
+                </select>
+              </label>
+
+              <input
+                type="file"
+                accept=".json,application/json"
+                multiple
+                ref={presetInputRef}
+                onChange={handleImportPresets}
+                data-testid="import-local-presets-input"
+                className="hidden"
+              />
+              <Button type="button" size="sm" variant="secondary" onClick={handleSavePreset}>
+                Guardar actual
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => presetInputRef.current?.click()}
+              >
+                Importar JSON
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={handleLoadSelectedPreset}
+                disabled={!selectedPresetId}
+                data-testid="load-local-preset"
+              >
+                Cargar
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={handleExportSelectedPreset}
+                disabled={!selectedPresetId}
+              >
+                Exportar versión
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={handleDeleteSelectedPreset}
+                disabled={!selectedPresetId}
+              >
+                Quitar
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => loadPreset(initialData, 'la plantilla pública')}
+                data-testid="load-public-template"
+              >
+                Plantilla base
+              </Button>
+            </div>
+            <p className="mt-2 text-[10px] leading-4 text-slate-500">
+              Se guardan solo en este navegador. Exporta cada versión para conservarla como archivo privado.
+            </p>
+          </section>
           
           {/* Muestras Minimalistas de Color (Subtle Swatches) */}
           <div className="flex items-center justify-between border-b border-slate-200 pb-3 select-none">
@@ -337,14 +448,11 @@ function App() {
             onChangeSummary={(summary) => setCvData({ ...cvData, summary })}
           />
 
-          <ExperienceForm
-            experience={cvData.experience}
-            onChangeExperience={(experience) => setCvData({ ...cvData, experience })}
-          />
-
-          <EducationForm
-            education={cvData.education}
-            onChangeEducation={(education) => setCvData({ ...cvData, education })}
+          <SkillsLanguagesForm
+            skills={cvData.skills}
+            onChangeSkills={(skills) => setCvData({ ...cvData, skills })}
+            languages={cvData.languages}
+            onChangeLanguages={(languages) => setCvData({ ...cvData, languages })}
           />
 
           <ProjectsForm
@@ -352,16 +460,27 @@ function App() {
             onChangeProjects={(projects) => setCvData({ ...cvData, projects })}
           />
 
-          <SkillsLanguagesForm
-            skills={cvData.skills}
-            onChangeSkills={(skills) => setCvData({ ...cvData, skills })}
-            languages={cvData.languages}
-            onChangeLanguages={(languages) => setCvData({ ...cvData, languages })}
+          <EducationForm
+            education={cvData.education}
+            onChangeEducation={(education) => setCvData({ ...cvData, education })}
+          />
+
+          <EducationForm
+            education={cvData.courses}
+            onChangeEducation={(courses) => setCvData({ ...cvData, courses })}
+            title="Cursos Complementarios"
+            itemLabel="Curso"
+            emptyMessage="No se ha agregado ningun curso complementario."
+          />
+
+          <ExperienceForm
+            experience={cvData.experience}
+            onChangeExperience={(experience) => setCvData({ ...cvData, experience })}
           />
         </section>
 
         {/* Right Side: Live A4 Document Preview Panel */}
-        <section className="bg-slate-200/50 border-t lg:border-t-0 lg:border-l border-slate-200 overflow-y-auto">
+        <section className="resume-panel relative z-0 min-h-0 bg-slate-200/50 border-t lg:border-t-0 lg:border-l border-slate-200 overflow-hidden">
           <ResumePreview ref={resumeRef} data={cvData} activeTheme={activeTheme} />
         </section>
 

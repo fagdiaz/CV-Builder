@@ -1,10 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", sans-serif;
-  --font-serif: "Inter", sans-serif;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-serif: Arial, Helvetica, sans-serif;
 }
 
 @utility custom-scrollbar {
@@ -28,18 +26,7 @@
 /* Root @page declaration for absolute printer standard size and margin safety */
 @page {
   size: A4;
-  margin: 0;
-}
-
-/* Visual scale wrapper for screen */
-.resume-scale-wrapper {
-  width: 210mm;
-  height: 297mm;
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  flex-shrink: 0;
+  margin: 12mm;
 }
 
 /* Custom global styles */
@@ -51,11 +38,79 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.resume-print-target,
+.resume-print-target * {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+
+.resume-professional-title {
+  letter-spacing: 0 !important;
+}
+
+.section-divider {
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin: 0 0 0.5rem;
+  border: 0;
+}
+
+.cv-skill-groups {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.cv-skill-group {
+  display: grid;
+  grid-template-columns: 49mm minmax(0, 1fr);
+  column-gap: 0.6rem;
+  align-items: baseline;
+}
+
+.resume-layout-compact .resume-content-flow {
+  gap: 1mm;
+}
+
+.resume-layout-compact .resume-header {
+  padding-bottom: 0.35rem;
+}
+
+.resume-layout-compact .resume-professional-title {
+  margin-bottom: 0.35rem;
+}
+
+.resume-layout-compact .section-divider {
+  display: none;
+}
+
+.resume-layout-compact .resume-section-heading {
+  margin-bottom: 2px !important;
+  padding-bottom: 1px;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.resume-layout-compact .cv-section.pt-1 {
+  padding-top: 0;
+}
+
+.resume-layout-compact p,
+.resume-layout-compact .cv-skill-groups {
+  line-height: 1.35 !important;
+}
+
+.resume-layout-compact .cv-skill-groups {
+  gap: 0.1rem;
+}
+
+.resume-layout-compact .cv-section-content > .cv-entry + .cv-entry {
+  margin-top: 0.25rem !important;
+}
+
 /* Print Optimization */
 @media print {
   @page {
     size: A4;
-    margin: 0;
+    margin: 12mm;
   }
 
   body {
@@ -63,6 +118,7 @@ body {
     color: #000000 !important;
     margin: 0 !important;
     padding: 0 !important;
+    width: auto !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -72,41 +128,171 @@ body {
     display: none !important;
   }
 
-  /* Scale wrapper reset to ensure no scaling applies during print */
-  .resume-scale-wrapper {
-    width: 210mm !important;
-    height: 297mm !important;
+  .ats-pdf-mode,
+  .ats-pdf-mode main,
+  .ats-pdf-mode .resume-panel,
+  .ats-pdf-mode .resume-preview-shell,
+  .ats-pdf-mode .resume-preview-scroll,
+  .ats-pdf-mode .resume-preview-boundary,
+  .ats-pdf-mode .resume-preview-scale {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
     transform: none !important;
-    transform-origin: unset !important;
+  }
+
+  .resume-print-root {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
   }
 
   /* Print container standard settings */
   .resume-print-target {
-    width: 210mm !important;
-    height: 297mm !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
     margin: 0 !important;
-    padding: 18mm !important;
+    padding: 0 0 0 6mm !important;
     box-shadow: none !important;
     border: none !important;
+    border-left: 3px solid #64748b !important;
+    outline: none !important;
     background-color: #ffffff !important;
-    overflow: hidden !important;
+    color: #111827 !important;
+    overflow: visible !important;
     transform: none !important;
     transform-origin: unset !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
     
-    /* Indestructible Flex Layout */
-    display: flex !important;
+    display: block !important;
     flex-direction: column !important;
-    justify-content: space-between !important;
+    justify-content: flex-start !important;
     box-sizing: border-box !important;
   }
 
-  /* Indestructible Inner bounded content */
+  .resume-print-page-clone {
+    display: none !important;
+  }
+
+  .resume-accent-line {
+    display: none !important;
+  }
+
+  .resume-theme-graphite {
+    border-left-color: #64748b !important;
+  }
+
+  .resume-theme-deep-teal {
+    border-left-color: #0f766e !important;
+  }
+
+  .resume-theme-navy-ink {
+    border-left-color: #312e81 !important;
+  }
+
+  .resume-theme-muted-olive {
+    border-left-color: #047857 !important;
+  }
+
+  .resume-print-inner,
+  .resume-content-viewport,
+  .resume-content-flow {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    position: static !important;
+  }
+
   .resume-print-target > div {
-    height: 100% !important;
+    height: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: space-between !important;
-    overflow: hidden !important;
+    justify-content: flex-start !important;
+    overflow: visible !important;
+  }
+
+  .resume-print-target img {
+    display: block !important;
+    visibility: visible !important;
+    max-width: 100% !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .resume-print-target .section-divider {
+    display: none !important;
+  }
+
+  .resume-print-target .resume-section-heading {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 0 8px !important;
+    padding: 0 0 3px !important;
+    border-bottom: 0.75px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    break-after: avoid-page !important;
+    page-break-after: avoid !important;
+  }
+
+  .resume-print-target.resume-layout-compact .resume-section-heading {
+    margin-bottom: 2px !important;
+    padding-bottom: 1px !important;
+  }
+
+  .resume-print-target.resume-layout-compact .cv-section.pt-1 {
+    padding-top: 0 !important;
+  }
+
+  .resume-print-target .cv-section {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .resume-print-target .cv-section-content > .cv-entry:first-child {
+    break-before: avoid-page !important;
+    page-break-before: avoid !important;
+  }
+
+  .resume-print-target .cv-entry,
+  .resume-print-target .cv-skill-group {
+    break-inside: avoid-page !important;
+    page-break-inside: avoid !important;
+  }
+
+  .resume-print-target p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .resume-print-target .resume-header {
+    border-bottom: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .resume-print-target .border-b {
+    border-bottom-width: 0.75px !important;
+    border-bottom-color: #cbd5e1 !important;
   }
 
   /* Indestructible Header Flex Row */

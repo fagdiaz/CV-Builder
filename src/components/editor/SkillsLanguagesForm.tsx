@@ -78,7 +78,7 @@ export const SkillsLanguagesForm: React.FC<SkillsLanguagesFormProps> = ({
     onChangeLanguages(updated);
   };
 
-  const handleChangeLanguage = (id: string, field: keyof Language, value: any) => {
+  const handleChangeLanguage = <K extends keyof Language>(id: string, field: K, value: Language[K]) => {
     const updated = languages.map((lang) => {
       if (lang.id === id) {
         return { ...lang, [field]: value };

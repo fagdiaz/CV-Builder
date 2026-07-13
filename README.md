@@ -1,52 +1,79 @@
-# Creador de CV Profesional (A4 ATS-Friendly)
+# CV Builder
 
-Este proyecto es un editor web minimalista y responsivo diseñado para redactar, previsualizar en tiempo real y exportar currículums (CV) con calidad editorial absoluta. Cumple con los estándares de lectura de los sistemas **ATS (Applicant Tracking Systems)** y garantiza una fidelidad de píxel perfecto en formato físico **A4**.
+Editor de currículums en React, TypeScript y Vite con vista A4, variantes locales y exportación PDF compatible con ATS.
 
-El objetivo principal de este MVP es lograr una **fidelidad absoluta entre pantalla e impresora (Print-Preview Fidelity)** de forma ágil, liviana y sin costo de procesamiento.
+## Funcionalidades
 
----
+- Edición visual de datos personales, perfil, competencias, proyectos, formación y experiencia.
+- Vista previa A4 responsive con estilos de impresión.
+- Exportación PDF mediante Playwright y Chromium, sin rasterizar el texto.
+- Enlaces PDF reales para correo, teléfono o WhatsApp, perfiles y proyectos.
+- Importación y exportación de datos JSON.
+- Biblioteca de variantes locales para adaptar el CV a distintas postulaciones.
+- Precargas privadas fuera del control de versiones.
+- Prueba automatizada sobre el texto extraído con `pdftotext`.
 
-## 🛠️ Stack Tecnológico
-*   **React 18**: Ciclo de vida reactivo eficiente.
-*   **TypeScript**: Tipado estricto de datos del currículum.
-*   **Tailwind CSS v4**: Maquetación precisa nativa mediante compilador Vite.
-*   **Vite**: Entorno de desarrollo rápido y empaquetado optimizado en milisegundos.
-*   **react-to-print**: Exportación directa y fiel a PDF desde el motor del navegador.
+## Inicio Rápido
 
----
+Requisitos: Node.js 20.19+ o 22.12+, npm 10 o superior y Chrome o Edge instalado.
 
-## 🚀 Guía de Inicio Rápido
+```powershell
+npm install
+npm run dev
+```
 
-### Requisitos
-*   **Node.js**: Versión `>=20.0.0`
-*   **npm**: Versión `>=10.0.0`
+Vite informará la URL local, normalmente `http://localhost:5173`.
 
-### Comandos Principales
-1.  **Instalar dependencias**:
-    ```bash
-    npm install
-    ```
-2.  **Servidor de desarrollo local**:
-    ```bash
-    npm run dev
-    ```
-3.  **Compilar para producción**:
-    ```bash
-    npm run build
-    ```
-4.  **Previsualizar compilación local**:
-    ```bash
-    npm run preview
-    ```
+Para una instalación reproducible en CI o desde un clon limpio:
 
----
+```powershell
+npm ci
+```
 
-## 📂 Documentación Técnica Extendida
+## Datos Privados
 
-Toda la especificación de ingeniería, auditoría de estabilidad e historial de cambios se encuentra en la carpeta [`docs/audit/`](file:///F:/React/cv-builder/docs/audit):
+Los datos reales no forman parte del código fuente. Cada variante privada se guarda como JSON dentro de `presets.local/`; Git ignora todo su contenido excepto `.gitkeep`.
 
-1.  **[Arquitectura (`ARCHITECTURE.md`)](file:///F:/React/cv-builder/docs/audit/ARCHITECTURE.md)**: Estructura de carpetas, flujo de estado reactivo y explicaciones detalladas del motor multipágina y el enmascaramiento de viñetas.
-2.  **[Criterios del Stack (`STACK.md`)](file:///F:/React/cv-builder/docs/audit/STACK.md)**: Justificación técnica y ventajas de las herramientas elegidas.
-3.  **[Guía de Configuración (`SETUP.md`)](file:///F:/React/cv-builder/docs/audit/SETUP.md)**: Manual detallado de requisitos e instalación.
-4.  **[Registro de Cambios (`CHANGES.md`)](file:///F:/React/cv-builder/docs/audit/CHANGES.md)**: Hardening de seguridad, migración CSS v4 y fixes del MVP.
-5.  **[Historial de Versiones (`VERSIONS.md`)](file:///F:/React/cv-builder/docs/audit/VERSIONS.md)**: Changelog formal desde el MVP base hasta la v1.2.0 final auditada.
+```text
+presets.local/
+  .gitkeep
+  desarrollador-backend.json        # privado, ignorado
+  analista-funcional-jr.json         # privado, ignorado
+```
+
+Al ejecutar Vite desde esta computadora, la aplicación descubre esos archivos mediante un endpoint restringido a loopback. Los JSON no se importan al bundle ni se copian a `dist/`.
+
+Existe un formato ficticio y publicable en [`examples/preset.example.json`](examples/preset.example.json). El flujo completo está documentado en [`docs/PRESETS_AND_PRIVACY.md`](docs/PRESETS_AND_PRIVACY.md).
+
+## Comandos
+
+| Comando | Propósito |
+| --- | --- |
+| `npm run dev` | Inicia el entorno de desarrollo. |
+| `npm run build` | Valida TypeScript y genera `dist/`. |
+| `npm run preview` | Sirve localmente el build de producción. |
+| `npm run lint` | Ejecuta ESLint. |
+| `npm run test:pdf` | Genera un PDF ficticio y audita texto, fuentes, A4 y enlaces. |
+| `npm run export:preset -- <preset.json> [salida.pdf]` | Exporta cualquier variante JSON. |
+| `npm run analyze:ats -- <archivo.pdf> [preset.json]` | Extrae y valida el texto de un PDF. |
+
+Ejemplo publicable:
+
+```powershell
+npm run export:preset -- examples/preset.example.json artifacts/preset-example.pdf
+npm run analyze:ats -- artifacts/preset-example.pdf examples/preset.example.json
+```
+
+## Documentación
+
+El índice técnico está en [`docs/INDEX.md`](docs/INDEX.md). Incluye arquitectura, desarrollo, privacidad, exportación PDF, pruebas y checklist de entrega.
+
+## Privacidad Antes Del Push
+
+```powershell
+git check-ignore -v presets.local\desarrollador-backend.json
+git status --short
+git diff --check
+```
+
+No uses `git add -f` sobre `presets.local/`. Los artefactos generados en `artifacts/`, el build `dist/`, dependencias y archivos de entorno también están excluidos por `.gitignore`.

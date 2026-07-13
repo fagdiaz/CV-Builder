@@ -3,6 +3,7 @@ export interface PersonalInfo {
   title: string;
   email: string;
   phone: string;
+  whatsapp?: string;
   location: string;
   linkedin: string;
   github: string;
@@ -56,11 +57,15 @@ export interface Language {
   hidden?: boolean;
 }
 
+export type AccentTheme = 'graphite' | 'deepTeal' | 'navyInk' | 'mutedOlive';
+
 export interface CVData {
+  layout?: 'standard' | 'compact';
   personalInfo: PersonalInfo;
   summary: string;
   experience: WorkExperience[];
   education: Education[];
+  courses: Education[];
   projects: Project[];
   skills: Skill[];
   languages: Language[];

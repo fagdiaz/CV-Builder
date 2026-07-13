@@ -41,7 +41,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({
     onChangeProjects(updated);
   };
 
-  const handleChangeItem = (id: string, field: keyof Project, value: any) => {
+  const handleChangeItem = <K extends keyof Project>(id: string, field: K, value: Project[K]) => {
     const updated = projects.map((item) => {
       if (item.id === id) {
         return { ...item, [field]: value };

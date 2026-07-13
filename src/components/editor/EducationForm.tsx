@@ -7,11 +7,17 @@ import { Button } from '../ui/Button';
 interface EducationFormProps {
   education: Education[];
   onChangeEducation: (education: Education[]) => void;
+  title?: string;
+  itemLabel?: string;
+  emptyMessage?: string;
 }
 
 export const EducationForm: React.FC<EducationFormProps> = ({
   education,
-  onChangeEducation
+  onChangeEducation,
+  title = 'Formación Académica',
+  itemLabel = 'Estudio',
+  emptyMessage = 'No se ha agregado ninguna formación académica.'
 }) => {
   const handleAddItem = () => {
     const newItem: Education = {
@@ -41,7 +47,7 @@ export const EducationForm: React.FC<EducationFormProps> = ({
     onChangeEducation(updated);
   };
 
-  const handleChangeItem = (id: string, field: keyof Education, value: any) => {
+  const handleChangeItem = <K extends keyof Education>(id: string, field: K, value: Education[K]) => {
     const updated = education.map((item) => {
       if (item.id === id) {
         return { ...item, [field]: value };
@@ -55,7 +61,7 @@ export const EducationForm: React.FC<EducationFormProps> = ({
     <div className="bg-white p-5 border border-slate-200 rounded-lg space-y-4">
       <div className="flex items-center justify-between border-b border-slate-100 pb-2">
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800">
-          Formación Académica
+          {title}
         </h3>
         <Button type="button" variant="secondary" size="sm" onClick={handleAddItem}>
           + Agregar
@@ -64,7 +70,7 @@ export const EducationForm: React.FC<EducationFormProps> = ({
 
       {education.length === 0 ? (
         <p className="text-xs text-slate-400 italic py-2">
-          No se ha agregado ninguna formación académica.
+          {emptyMessage}
         </p>
       ) : (
         <div className="space-y-6">
@@ -72,7 +78,7 @@ export const EducationForm: React.FC<EducationFormProps> = ({
             <div key={item.id} className={`relative border-b border-slate-100 pb-6 last:border-b-0 last:pb-0 transition-opacity duration-200 ${item.hidden ? 'opacity-65' : ''}`}>
               <div className="flex justify-between items-center mb-3">
                 <span className="text-xs font-semibold text-slate-400">
-                  Estudio #{index + 1} {item.hidden && <span className="text-amber-600 font-bold ml-1.5">(Oculto en PDF)</span>}
+                  {itemLabel} #{index + 1} {item.hidden && <span className="text-amber-600 font-bold ml-1.5">(Oculto en PDF)</span>}
                 </span>
                 <div className="flex gap-2">
                   <Button

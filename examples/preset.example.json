@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "id": "backend-junior-example",
+  "label": "Backend Junior - Ejemplo",
+  "default": false,
+  "data": {
+    "layout": "compact",
+    "personalInfo": {
+      "name": "Alex Rivera",
+      "title": "Desarrollador/a Backend Junior | C# | ASP.NET Core | SQL Server",
+      "email": "alex.rivera@example.com",
+      "phone": "+54 11 0000 0000",
+      "whatsapp": "5491100000000",
+      "location": "Buenos Aires, Argentina",
+      "linkedin": "https://example.com/linkedin",
+      "github": "https://example.com/source",
+      "website": "",
+      "profileImage": ""
+    },
+    "summary": "Estudiante avanzado/a de sistemas con orientación al desarrollo backend. Experiencia técnica adquirida en proyectos académicos con C#, ASP.NET Core, Entity Framework Core y SQL Server. Conocimientos de diseño de APIs, modelado relacional, integración de sistemas y control de datos. Interés en incorporarse a un equipo de desarrollo junior y continuar fortaleciendo buenas prácticas de ingeniería de software.",
+    "experience": [
+      {
+        "id": "experience-operations",
+        "company": "Empresa Ejemplo S.A.",
+        "role": "Analista de Operaciones",
+        "startDate": "Marzo 2023",
+        "endDate": "Presente",
+        "location": "Buenos Aires",
+        "description": "- Análisis de procesos y seguimiento de operaciones en sistemas internos.\n- Control de consistencia de datos y coordinación con distintas áreas.\n- Registro y resolución de incidencias operativas."
+      },
+      {
+        "id": "experience-support",
+        "company": "Servicios Ejemplo",
+        "role": "Asistente de Soporte Operativo",
+        "startDate": "Enero 2021",
+        "endDate": "Febrero 2023",
+        "location": "Buenos Aires",
+        "description": "Validación documental, seguimiento de casos y mantenimiento de información en herramientas corporativas."
+      }
+    ],
+    "education": [
+      {
+        "id": "education-software",
+        "institution": "Instituto Académico Ejemplo",
+        "degree": "Tecnicatura en Desarrollo de Software",
+        "startDate": "Marzo 2022",
+        "endDate": "Presente",
+        "location": "Buenos Aires",
+        "description": "Carrera en etapa final. Formación en programación, bases de datos y análisis de sistemas."
+      }
+    ],
+    "courses": [
+      {
+        "id": "course-api",
+        "institution": "Plataforma Educativa Ejemplo",
+        "degree": "Diseño de APIs REST",
+        "startDate": "",
+        "endDate": "2025",
+        "location": "",
+        "description": ""
+      }
+    ],
+    "projects": [
+      {
+        "id": "project-atlas",
+        "name": "Portal Atlas",
+        "role": "Proyecto académico | C# | ASP.NET Core | React | SQL Server",
+        "startDate": "",
+        "endDate": "",
+        "url": "https://example.com/source/portal-atlas",
+        "description": "Aplicación web para gestionar solicitudes y estados de un proceso institucional.\n- API desarrollada con ASP.NET Core y autenticación por roles.\n- Persistencia con Entity Framework Core, LINQ y SQL Server.\n- Integración del frontend React con endpoints REST.\n- Pruebas manuales, corrección de defectos y documentación técnica."
+      },
+      {
+        "id": "project-nexus",
+        "name": "Nexus Inventario",
+        "role": "Proyecto de práctica | TypeScript | Node.js | PostgreSQL",
+        "startDate": "",
+        "endDate": "",
+        "url": "https://example.com/source/nexus",
+        "description": "Servicio web para registrar productos, movimientos y alertas de stock."
+      }
+    ],
+    "skills": [
+      { "id": "sk-csharp", "name": "C#" },
+      { "id": "sk-dotnet", "name": ".NET 8" },
+      { "id": "sk-aspnet-core", "name": "ASP.NET Core" },
+      { "id": "sk-rest-apis", "name": "REST APIs" },
+      { "id": "sk-ef", "name": "Entity Framework Core" },
+      { "id": "sk-linq", "name": "LINQ" },
+      { "id": "sk-sql", "name": "SQL" },
+      { "id": "sk-sql-server", "name": "SQL Server" },
+      { "id": "sk-rel-db", "name": "Modelado relacional" },
+      { "id": "sk-react", "name": "React" },
+      { "id": "sk-typescript", "name": "TypeScript" },
+      { "id": "sk-git", "name": "Git" },
+      { "id": "sk-github", "name": "GitHub" },
+      { "id": "sk-postman", "name": "Postman" }
+    ],
+    "languages": [
+      { "id": "language-english", "name": "Inglés", "level": "B1" }
+    ]
+  },
+  "ats": {
+    "requiredTerms": [
+      "Alex Rivera",
+      "Desarrollador/a Backend Junior",
+      "Portal Atlas",
+      "Tecnicatura en Desarrollo de Software",
+      "Analista de Operaciones",
+      "Empresa Ejemplo S.A.",
+      "Entity Framework Core",
+      "SQL Server"
+    ],
+    "forbiddenTerms": [
+      "experiencia profesional como desarrollador/a",
+      "nivel experto"
+    ]
+  }
+}

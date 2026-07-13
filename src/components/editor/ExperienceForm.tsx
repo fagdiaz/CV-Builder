@@ -41,7 +41,7 @@ export const ExperienceForm: React.FC<ExperienceFormProps> = ({
     onChangeExperience(updated);
   };
 
-  const handleChangeItem = (id: string, field: keyof WorkExperience, value: any) => {
+  const handleChangeItem = <K extends keyof WorkExperience>(id: string, field: K, value: WorkExperience[K]) => {
     const updated = experience.map((item) => {
       if (item.id === id) {
         return { ...item, [field]: value };
