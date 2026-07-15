@@ -52,6 +52,16 @@ lerna-debug.log*
 presets.local/*
 !presets.local/.gitkeep
 
+# Private local LinkedIn workspaces
+!linkedin.local/
+linkedin.local/*
+!linkedin.local/.gitkeep
+
+# Private local opportunity workspaces
+!opportunities.local/
+opportunities.local/*
+!opportunities.local/.gitkeep
+
 # Credentials and private certificates
 *.key
 *.pem

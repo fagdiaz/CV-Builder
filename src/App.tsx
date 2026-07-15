@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type ChangeEvent } from 'react';
+import { lazy, Suspense, useState, useEffect, useRef, type ChangeEvent } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import type { AccentTheme, CVData } from './types/resume';
 import { initialData } from './data/initialData';
@@ -18,6 +18,8 @@ import {
 
 // UI components
 import { Button } from './components/ui/Button';
+import { LinkedInErrorBoundary } from './components/LinkedInErrorBoundary';
+import { OpportunityErrorBoundary } from './components/OpportunityErrorBoundary';
 
 // Editor Forms
 import { PersonalForm } from './components/editor/PersonalForm';
@@ -29,8 +31,22 @@ import { SkillsLanguagesForm } from './components/editor/SkillsLanguagesForm';
 // Resume Preview
 import { ResumePreview } from './components/resume/ResumePreview';
 
+const LinkedInWorkspaceView = lazy(() => import('./features/linkedin'));
+const OpportunityWorkspaceView = lazy(() => import('./features/opportunities'));
+const ACTIVE_VIEW_STORAGE_KEY = 'cv_builder_active_view';
+
 function App() {
   const isAtsPdfMode = new URLSearchParams(window.location.search).has('ats-pdf');
+  const [activeView, setActiveView] = useState<'cv' | 'linkedin' | 'opportunities'>(() => {
+    const requestedView = new URLSearchParams(window.location.search).get('view') || localStorage.getItem(ACTIVE_VIEW_STORAGE_KEY);
+    return (
+    !isAtsPdfMode && (
+      requestedView === 'linkedin' || requestedView === 'opportunities'
+    )
+      ? requestedView
+      : 'cv'
+    );
+  });
   const hadStoredCurrentRef = useRef(Boolean(localStorage.getItem(CURRENT_CV_STORAGE_KEY)));
   const [cvData, setCvData] = useState<CVData>(() => {
     const saved = localStorage.getItem(CURRENT_CV_STORAGE_KEY);
@@ -107,6 +123,10 @@ function App() {
   useEffect(() => {
     localStorage.setItem(THEME_STORAGE_KEY, activeTheme);
   }, [activeTheme]);
+
+  useEffect(() => {
+    if (!isAtsPdfMode) localStorage.setItem(ACTIVE_VIEW_STORAGE_KEY, activeView);
+  }, [activeView, isAtsPdfMode]);
 
   useEffect(() => {
     if (!isAtsPdfMode) return;
@@ -219,6 +239,24 @@ function App() {
     setSelectedPresetId(id);
   };
 
+  const handleSaveDerivedPreset = (preset: CVPreset) => {
+    setBrowserPresets((current) => upsertPresets(current, [preset]));
+    setSelectedPresetId(preset.id);
+  };
+
+  const handleLoadPresetFromOpportunities = (value: unknown, filename: string) => {
+    try {
+      const preset = parsePreset(value, filename.replace(/\.json$/i, ''));
+      if (!window.confirm(`¿Cargar la versión "${preset.label}" en el Editor? Se sobrescribirá el CV actualmente visible.`)) return;
+      setBrowserPresets((current) => upsertPresets(current, [preset]));
+      setSelectedPresetId(preset.id);
+      setCvData(structuredClone(preset.data));
+      setActiveView('cv');
+    } catch {
+      window.alert('El archivo detectado no contiene un preset de CV válido.');
+    }
+  };
+
   const handleLoadSelectedPreset = () => {
     const preset = localPresets.find((item) => item.id === selectedPresetId);
     if (preset) loadPreset(preset.data, `la versión "${preset.label}"`);
@@ -262,7 +300,7 @@ function App() {
     <div className={`min-h-screen lg:h-screen lg:overflow-hidden bg-slate-50 flex flex-col font-sans ${isAtsPdfMode ? 'ats-pdf-mode' : ''}`}>
       
       {/* Top Header / Control Bar - Hidden during printing */}
-      <header className="no-print sticky top-0 z-50 bg-slate-900 text-white px-4 py-3 md:px-6 shadow flex flex-col sm:flex-row items-center justify-between gap-3">
+      <header className="no-print sticky top-0 z-50 bg-slate-900 text-white px-4 py-3 md:px-6 shadow flex flex-col md:flex-row items-center justify-between gap-3">
         <div className="text-center sm:text-left">
           <h1 className="text-base md:text-lg font-bold tracking-wide uppercase">
             CV Profesional
@@ -271,9 +309,38 @@ function App() {
             Creador Minimalista de CV (ATS-Friendly)
           </p>
         </div>
+
+        {!isAtsPdfMode && (
+          <nav className="inline-flex max-w-full overflow-x-auto border border-slate-700 bg-slate-950 p-0.5" aria-label="Navegación principal">
+            <button
+              type="button"
+              onClick={() => setActiveView('cv')}
+              className={`h-8 shrink-0 whitespace-nowrap px-4 text-xs font-bold ${activeView === 'cv' ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-slate-800'}`}
+              data-testid="show-cv"
+            >
+              Editor CV
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveView('linkedin')}
+              className={`h-8 shrink-0 whitespace-nowrap px-4 text-xs font-bold ${activeView === 'linkedin' ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-slate-800'}`}
+              data-testid="show-linkedin"
+            >
+              Asistente LinkedIn
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveView('opportunities')}
+              className={`h-8 shrink-0 whitespace-nowrap px-4 text-xs font-bold ${activeView === 'opportunities' ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-slate-800'}`}
+              data-testid="show-opportunities"
+            >
+              Oportunidades
+            </button>
+          </nav>
+        )}
         
         {/* Top bar controls */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
+        {activeView === 'cv' && <div className="flex flex-wrap items-center justify-center gap-2">
           {/* ATS PDF export */}
           <Button
             type="button"
@@ -282,6 +349,7 @@ function App() {
             onClick={handleExportPdf}
             disabled={isExportingPdf}
             data-testid="export-ats-pdf"
+            data-header-action="cv"
             className="!bg-slate-800 !text-white !border-slate-700 hover:!bg-slate-700 font-bold"
           >
             {isExportingPdf ? 'Generando PDF...' : 'Exportar PDF ATS'}
@@ -292,6 +360,7 @@ function App() {
             variant="secondary"
             size="sm"
             onClick={handlePrint}
+            data-header-action="cv"
             className="!bg-slate-800 !text-slate-200 !border-slate-700 hover:!bg-slate-700"
           >
             Imprimir
@@ -307,15 +376,40 @@ function App() {
             variant="danger"
             size="sm"
             onClick={handleClearAll}
+            data-header-action="cv"
             className="!bg-red-950 !text-red-300 !border-red-900/50 hover:!bg-red-900"
           >
             Limpiar Todo
           </Button>
-        </div>
+        </div>}
       </header>
 
       {/* Main Split Layout Workspace */}
-      <main className="min-h-0 flex-1 grid grid-cols-1 lg:grid-cols-2 overflow-hidden">
+      {activeView === 'linkedin' && !isAtsPdfMode ? (
+        <main className="min-h-0 flex-1 overflow-hidden">
+          <LinkedInErrorBoundary onReturnToCV={() => setActiveView('cv')}>
+            <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-slate-600">Cargando asistente de LinkedIn…</div>}>
+              <LinkedInWorkspaceView currentCV={cvData} presets={localPresets} selectedPresetId={selectedPresetId} />
+            </Suspense>
+          </LinkedInErrorBoundary>
+        </main>
+      ) : activeView === 'opportunities' && !isAtsPdfMode ? (
+        <main className="min-h-0 flex-1 overflow-hidden">
+          <OpportunityErrorBoundary onReturnToCV={() => setActiveView('cv')}>
+            <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-slate-600">Cargando Radar de Oportunidades…</div>}>
+              <OpportunityWorkspaceView
+                currentCV={cvData}
+                presets={localPresets}
+                selectedPresetId={selectedPresetId}
+                activeTheme={activeTheme}
+                onSavePreset={handleSaveDerivedPreset}
+                onGoToCV={() => setActiveView('cv')}
+                onLoadCvPreset={handleLoadPresetFromOpportunities}
+              />
+            </Suspense>
+          </OpportunityErrorBoundary>
+        </main>
+      ) : <main className="min-h-0 flex-1 grid grid-cols-1 lg:grid-cols-2 overflow-hidden">
         
         {/* Left Side: Editor Form Panel - Hidden during printing */}
         <section className="no-print min-h-0 p-4 md:p-6 overflow-y-auto custom-scrollbar space-y-6">
@@ -484,7 +578,7 @@ function App() {
           <ResumePreview ref={resumeRef} data={cvData} activeTheme={activeTheme} />
         </section>
 
-      </main>
+      </main>}
     </div>
   );
 }

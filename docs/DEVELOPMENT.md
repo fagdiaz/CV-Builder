@@ -21,8 +21,10 @@ npm run dev
 1. Ejecutar `git status --short` y respetar cambios existentes.
 2. Implementar el cambio sin agregar datos reales a archivos versionados.
 3. Ejecutar `npm run lint` y `npm run build`.
-4. Ejecutar `npm run test:pdf` cuando se modifica contenido, estilos A4, fuentes, enlaces, presets o exportación.
-5. Revisar `git diff --check` y el estado final.
+4. Ejecutar `npm run test:linkedin` cuando se modifica el asistente, sus esquemas o persistencia.
+5. Ejecutar `npm run test:opportunities` cuando se modifica el Radar, importadores o adaptación del CV.
+6. Ejecutar `npm run test:pdf` cuando se modifica contenido, estilos A4, fuentes, enlaces, presets o exportación, y como regresión al integrar vistas principales.
+7. Revisar `git diff --check` y el estado final.
 
 ## Comandos De PDF
 
@@ -50,3 +52,7 @@ El primer comando levanta Vite en un puerto libre, inyecta el preset en `localSt
 - No representar texto mediante canvas, SVG, pseudo-elementos o imágenes.
 - Mantener enlaces como elementos `<a>` para preservar anotaciones PDF.
 - No modificar `presets.local/` con datos ficticios de prueba; las fixtures públicas pertenecen a `examples/`.
+- No modificar `linkedin.local/` con fixtures; usar `examples/linkedin-workspace.example.json`.
+- No modificar `opportunities.local/` con fixtures; usar `examples/opportunity-workspace.example.json`.
+- No agregar automatización, scraping, cookies ni solicitudes de red hacia LinkedIn.
+- Renderizar todo dato importado como texto React; nunca como HTML inyectado.

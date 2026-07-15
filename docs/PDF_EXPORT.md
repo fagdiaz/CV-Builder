@@ -1,5 +1,7 @@
 # Exportación PDF ATS
 
+La vista del asistente LinkedIn no participa de la generación PDF. El modo de renderizado ATS fuerza la vista del CV y conserva el contrato documentado a continuación.
+
 ## Decisión Técnica
 
 El PDF se genera con `page.pdf()` de Playwright/Chromium. Este flujo preserva texto seleccionable, fuentes embebidas y anotaciones de enlace. La impresión nativa sigue disponible, pero no es la ruta de validación ATS.

@@ -155,7 +155,7 @@ test('gestiona presets privados y genera un PDF ATS extraíble', { timeout: 120_
         headerToolbarOverlap: Boolean(
           header && toolbar && toolbar.top < header.bottom && toolbar.bottom > header.top
         ),
-        headerButtons: Array.from(document.querySelectorAll('header button'))
+        headerButtons: Array.from(document.querySelectorAll('header button[data-header-action="cv"]'))
           .map((button) => button.textContent?.trim()),
         panelOverflow: getComputedStyle(document.querySelector('.resume-panel')).overflowY,
         previewScale: Number(document.querySelector('.resume-preview-shell [type="range"]')?.value),

@@ -1,0 +1,365 @@
+{
+  "version": 1,
+  "id": "linkedin-taylor-example",
+  "label": "Backend Junior - Fixture pública",
+  "createdAt": "2026-01-15T12:00:00.000Z",
+  "updatedAt": "2026-01-20T12:00:00.000Z",
+  "targetRole": "Backend Junior",
+  "profileUrl": "https://www.linkedin.com/in/example-fixture-profile-000000",
+  "sourcePresetId": "backend-junior-example",
+  "current": {
+    "name": "Taylor Example",
+    "location": "Ciudad Ejemplo",
+    "profileUrl": "https://www.linkedin.com/in/example-fixture-profile-000000",
+    "headline": {
+      "text": "Estudiante de sistemas",
+      "originalProposal": "Estudiante de sistemas",
+      "variants": []
+    },
+    "about": {
+      "text": "Estudiante con interés en aplicaciones web.",
+      "shortText": "Estudiante de sistemas.",
+      "originalProposal": "Estudiante con interés en aplicaciones web."
+    },
+    "experience": [
+      {
+        "id": "experience-demo-operations",
+        "title": "Analista de Operaciones",
+        "company": "Northwind Demo Labs",
+        "employmentType": "Jornada completa",
+        "location": "Ciudad Ejemplo",
+        "startDate": "Marzo 2024",
+        "endDate": "",
+        "current": true,
+        "description": "Seguimiento de operaciones en sistemas internos.",
+        "proposedDescription": "Seguimiento de operaciones en sistemas internos.",
+        "skillIds": ["skill-process"],
+        "evidenceIds": ["evidence-demo-job"],
+        "intentionalDifference": false
+      }
+    ],
+    "education": [
+      {
+        "id": "education-demo-software",
+        "institution": "Instituto Académico Ficticio",
+        "degree": "Tecnicatura en Desarrollo de Software",
+        "fieldOfStudy": "Sistemas",
+        "startDate": "2023",
+        "endDate": "Presente",
+        "status": "in-progress",
+        "description": "Carrera en curso.",
+        "capstoneProject": "",
+        "activities": "",
+        "skillIds": ["skill-csharp"],
+        "evidenceIds": ["evidence-demo-education"],
+        "intentionalDifference": false
+      }
+    ],
+    "projects": [],
+    "skills": [
+      {
+        "id": "skill-csharp",
+        "name": "C#",
+        "category": "backend",
+        "priority": 1,
+        "declaredLevel": "En formación",
+        "evidenceIds": ["evidence-demo-project"],
+        "origin": "Proyecto académico",
+        "visible": true,
+        "projectIds": ["project-demo-orbit"],
+        "experienceIds": [],
+        "educationIds": ["education-demo-software"],
+        "updateStatus": "pending"
+      },
+      {
+        "id": "skill-process",
+        "name": "Análisis de procesos",
+        "category": "corporate",
+        "priority": 4,
+        "declaredLevel": "",
+        "evidenceIds": ["evidence-demo-job"],
+        "origin": "Experiencia laboral",
+        "visible": true,
+        "projectIds": [],
+        "experienceIds": ["experience-demo-operations"],
+        "educationIds": [],
+        "updateStatus": "pending"
+      }
+    ],
+    "featured": [],
+    "posts": [],
+    "languages": ["Inglés: B1"]
+  },
+  "draft": {
+    "name": "Taylor Example",
+    "location": "Ciudad Ejemplo",
+    "profileUrl": "https://www.linkedin.com/in/example-fixture-profile-000000",
+    "headline": {
+      "text": "Backend Junior | C# | ASP.NET Core | SQL Server",
+      "originalProposal": "Backend Junior | C# | ASP.NET Core | SQL Server",
+      "variants": [
+        "Backend Junior | C# | ASP.NET Core | SQL Server",
+        "Estudiante de sistemas | Backend Junior | C#"
+      ]
+    },
+    "about": {
+      "text": "Estudiante de sistemas con práctica académica en C#, ASP.NET Core y SQL Server. Desarrollé una API para un proyecto institucional ficticio y documenté su integración con una interfaz web. En mi experiencia laboral realizo seguimiento de procesos y control de datos; no la presento como experiencia profesional de desarrollo.",
+      "shortText": "Estudiante de sistemas con proyectos académicos backend en C# y SQL Server.",
+      "originalProposal": "Estudiante de sistemas con práctica académica en C#, ASP.NET Core y SQL Server."
+    },
+    "experience": [
+      {
+        "id": "experience-demo-operations",
+        "title": "Analista de Operaciones",
+        "company": "Northwind Demo Labs",
+        "employmentType": "Jornada completa",
+        "location": "Ciudad Ejemplo",
+        "startDate": "Marzo 2024",
+        "endDate": "",
+        "current": true,
+        "description": "Seguimiento de operaciones en sistemas internos.",
+        "proposedDescription": "Seguimiento de procesos, control de consistencia de datos y coordinación con áreas internas mediante sistemas corporativos.",
+        "skillIds": ["skill-process"],
+        "evidenceIds": ["evidence-demo-job"],
+        "intentionalDifference": false
+      }
+    ],
+    "education": [
+      {
+        "id": "education-demo-software",
+        "institution": "Instituto Académico Ficticio",
+        "degree": "Tecnicatura en Desarrollo de Software",
+        "fieldOfStudy": "Sistemas",
+        "startDate": "2023",
+        "endDate": "Presente",
+        "status": "final-pending",
+        "description": "Cursada completa con evaluación final pendiente.",
+        "capstoneProject": "Orbit Requests",
+        "activities": "Modelado de datos y desarrollo de APIs.",
+        "skillIds": ["skill-csharp", "skill-sql-server"],
+        "evidenceIds": ["evidence-demo-education"],
+        "intentionalDifference": false
+      }
+    ],
+    "projects": [
+      {
+        "id": "project-demo-orbit",
+        "name": "Orbit Requests",
+        "status": "Finalizado",
+        "role": "Desarrollo backend académico",
+        "context": "Proyecto académico colaborativo",
+        "shortDescription": "API para gestionar solicitudes y estados de un proceso institucional ficticio.",
+        "description": "Proyecto colaborativo en el que implementé endpoints, persistencia relacional y documentación de integración.",
+        "technologies": ["C#", "ASP.NET Core", "SQL Server"],
+        "responsibilities": ["Implementación de endpoints", "Modelado relacional", "Documentación técnica"],
+        "results": ["Flujo de solicitudes demostrable en entorno local"],
+        "url": "https://example.com/fixture/orbit-requests",
+        "date": "2025",
+        "evidenceIds": ["evidence-demo-project"],
+        "skillIds": ["skill-csharp", "skill-sql-server"],
+        "featuredRecommended": true,
+        "order": 0,
+        "kind": "academic",
+        "intentionalDifference": false
+      }
+    ],
+    "skills": [
+      {
+        "id": "skill-csharp",
+        "name": "C#",
+        "category": "primary",
+        "priority": 1,
+        "declaredLevel": "En formación",
+        "evidenceIds": ["evidence-demo-project"],
+        "origin": "Proyecto académico",
+        "visible": true,
+        "projectIds": ["project-demo-orbit"],
+        "experienceIds": [],
+        "educationIds": ["education-demo-software"],
+        "updateStatus": "ready"
+      },
+      {
+        "id": "skill-aspnet",
+        "name": "ASP.NET Core",
+        "category": "backend",
+        "priority": 2,
+        "declaredLevel": "En formación",
+        "evidenceIds": ["evidence-demo-project"],
+        "origin": "Proyecto académico",
+        "visible": true,
+        "projectIds": ["project-demo-orbit"],
+        "experienceIds": [],
+        "educationIds": ["education-demo-software"],
+        "updateStatus": "pending"
+      },
+      {
+        "id": "skill-sql-server",
+        "name": "SQL Server",
+        "category": "data",
+        "priority": 3,
+        "declaredLevel": "En formación",
+        "evidenceIds": ["evidence-demo-project"],
+        "origin": "Proyecto académico",
+        "visible": true,
+        "projectIds": ["project-demo-orbit"],
+        "experienceIds": [],
+        "educationIds": ["education-demo-software"],
+        "updateStatus": "pending"
+      },
+      {
+        "id": "skill-process",
+        "name": "Análisis de procesos",
+        "category": "corporate",
+        "priority": 4,
+        "declaredLevel": "",
+        "evidenceIds": ["evidence-demo-job"],
+        "origin": "Experiencia laboral",
+        "visible": true,
+        "projectIds": [],
+        "experienceIds": ["experience-demo-operations"],
+        "educationIds": [],
+        "updateStatus": "pending"
+      }
+    ],
+    "featured": [
+      {
+        "id": "featured-demo-orbit",
+        "title": "Orbit Requests",
+        "description": "Repositorio demostrativo del proyecto académico.",
+        "url": "https://example.com/fixture/orbit-requests",
+        "type": "repository",
+        "order": 0,
+        "evidenceIds": ["evidence-demo-project"],
+        "status": "pending"
+      }
+    ],
+    "posts": [
+      {
+        "id": "post-demo-project",
+        "type": "project-presentation",
+        "internalTitle": "Presentación de Orbit Requests",
+        "body": "Preparé una demostración de Orbit Requests, un proyecto académico colaborativo construido con C#, ASP.NET Core y SQL Server. Mi aporte se concentró en endpoints, persistencia y documentación.",
+        "objective": "Presentar aprendizaje técnico verificable",
+        "audience": "Equipos de desarrollo junior",
+        "relatedProjectId": "project-demo-orbit",
+        "status": "draft",
+        "plannedAt": ""
+      }
+    ],
+    "languages": ["Inglés: B1"]
+  },
+  "steps": [
+    {
+      "id": "step-headline-main",
+      "section": "headline",
+      "label": "Revisar titular",
+      "status": "copied",
+      "lastCopiedAt": "2026-01-20T12:00:00.000Z",
+      "appliedAt": "",
+      "skippedAt": "",
+      "notes": "Revisar antes de pegar."
+    },
+    {
+      "id": "step-about-main",
+      "section": "about",
+      "label": "Revisar Acerca de",
+      "status": "ready",
+      "lastCopiedAt": "",
+      "appliedAt": "",
+      "skippedAt": "",
+      "notes": ""
+    },
+    {
+      "id": "step-experience-experience-demo-operations",
+      "section": "experience",
+      "entityId": "experience-demo-operations",
+      "label": "Experiencia: Analista de Operaciones",
+      "status": "pending",
+      "lastCopiedAt": "",
+      "appliedAt": "",
+      "skippedAt": "",
+      "notes": "No presentar como desarrollo."
+    },
+    {
+      "id": "step-projects-project-demo-orbit",
+      "section": "projects",
+      "entityId": "project-demo-orbit",
+      "label": "Proyecto: Orbit Requests",
+      "status": "applied",
+      "lastCopiedAt": "2026-01-20T12:00:00.000Z",
+      "appliedAt": "2026-01-20T12:05:00.000Z",
+      "skippedAt": "",
+      "notes": "Aplicado manualmente."
+    },
+    {
+      "id": "step-alignment-main",
+      "section": "alignment",
+      "label": "Auditoría final",
+      "status": "pending",
+      "lastCopiedAt": "",
+      "appliedAt": "",
+      "skippedAt": "",
+      "notes": ""
+    }
+  ],
+  "history": [
+    {
+      "id": "history-demo-project-applied",
+      "createdAt": "2026-01-20T12:05:00.000Z",
+      "section": "projects",
+      "entityId": "project-demo-orbit",
+      "previousText": "",
+      "nextText": "Orbit Requests",
+      "reason": "Paso marcado manualmente como aplicado.",
+      "source": "Fixture pública",
+      "status": "applied",
+      "workspaceId": "linkedin-taylor-example"
+    }
+  ],
+  "settings": {
+    "historyLimit": 200,
+    "headlineSoftLimit": 220,
+    "aboutSoftLimit": 2600,
+    "primarySkillCount": 5,
+    "autosaveDelayMs": 600
+  },
+  "evidence": [
+    {
+      "id": "evidence-demo-job",
+      "type": "experience",
+      "label": "Experiencia operativa ficticia",
+      "description": "Seguimiento de procesos y control de datos.",
+      "source": "CV ficticio",
+      "reviewedAt": "2026-01-15T12:00:00.000Z",
+      "confidence": "high",
+      "notes": ""
+    },
+    {
+      "id": "evidence-demo-education",
+      "type": "education",
+      "label": "Formación ficticia",
+      "description": "Cursada completa con evaluación final pendiente.",
+      "source": "CV ficticio",
+      "reviewedAt": "2026-01-15T12:00:00.000Z",
+      "confidence": "high",
+      "notes": ""
+    },
+    {
+      "id": "evidence-demo-project",
+      "type": "project",
+      "label": "Orbit Requests",
+      "description": "Proyecto académico colaborativo con C#, ASP.NET Core y SQL Server.",
+      "source": "https://example.com/fixture/orbit-requests",
+      "reviewedAt": "2026-01-15T12:00:00.000Z",
+      "confidence": "high",
+      "notes": ""
+    }
+  ],
+  "dismissedFindings": [
+    {
+      "id": "about-generic",
+      "reason": "La redacción fue escrita y aceptada manualmente para la fixture.",
+      "dismissedAt": "2026-01-20T12:10:00.000Z"
+    }
+  ]
+}

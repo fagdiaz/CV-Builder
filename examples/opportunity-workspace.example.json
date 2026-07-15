@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "id": "workspace-fixture-opportunities",
+  "label": "Búsquedas ficticias de ejemplo",
+  "createdAt": "2026-07-10T12:00:00.000Z",
+  "updatedAt": "2026-07-14T12:00:00.000Z",
+  "sourcePresetId": "",
+  "opportunities": [
+    {
+      "id": "opp-dotnet-recruiter",
+      "version": 1,
+      "source": "recruiter",
+      "sourceKind": "direct-contact",
+      "sourceUrl": "https://jobs.example.invalid/posts/dotnet-junior-101",
+      "originalText": "Vacante: Desarrollador .NET Junior\nEmpresa: Nube Clara Software\nRequisitos excluyentes: C#, .NET 8, SQL Server y Git.\nDeseable: Entity Framework Core.\nModalidad híbrida. Ubicación: Ciudad Ejemplo.\nContacto: seleccion@nube-clara.example",
+      "authorName": "Alex Rivera",
+      "publishedAt": "hace 2 días",
+      "capturedAt": "2026-07-14T12:00:00.000Z",
+      "company": "Nube Clara Software",
+      "status": "new",
+      "notes": "Fixture ficticia."
+    },
+    {
+      "id": "opp-functional-formal",
+      "version": 1,
+      "source": "job-portal",
+      "sourceKind": "formal-offer",
+      "sourceUrl": "https://jobs.example.invalid/offers/functional-202",
+      "originalText": "Puesto: Analista Funcional Junior\nEmpresa: Delta Norte Labs\nRequisitos: relevamiento, documentación funcional y casos de uso.\nDeseable: Power BI.\nModalidad presencial.",
+      "publishedAt": "ayer",
+      "capturedAt": "2026-07-14T12:00:00.000Z",
+      "company": "Delta Norte Labs",
+      "status": "new"
+    },
+    {
+      "id": "opp-duplicate",
+      "version": 1,
+      "source": "linkedin-post",
+      "sourceKind": "repost",
+      "sourceUrl": "https://jobs.example.invalid/posts/dotnet-junior-101?utm_source=test",
+      "originalText": "Vacante: Desarrollador .NET Junior\nEmpresa: Nube Clara Software\nRequisitos excluyentes: C#, .NET 8, SQL Server y Git.",
+      "publishedAt": "hace 2 días",
+      "capturedAt": "2026-07-14T12:00:00.000Z",
+      "company": "Nube Clara Software",
+      "status": "needs-review"
+    },
+    {
+      "id": "opp-old",
+      "version": 1,
+      "source": "company-page",
+      "sourceKind": "formal-offer",
+      "originalText": "Vacante: Soporte de Aplicaciones Junior\nEmpresa: Horizonte Digital Ficticio\nRequisitos: gestión de tickets y SQL.",
+      "publishedAt": "hace 12 días",
+      "capturedAt": "2026-07-14T12:00:00.000Z",
+      "company": "Horizonte Digital Ficticio",
+      "status": "needs-review"
+    },
+    {
+      "id": "opp-unknown-date",
+      "version": 1,
+      "source": "email",
+      "sourceKind": "direct-contact",
+      "originalText": "Buscamos Analista Técnico Junior para Estación Sur Sistemas. Conocimientos deseables: SQL y Postman.",
+      "publishedAt": "",
+      "capturedAt": "2026-07-14T12:00:00.000Z",
+      "company": "Estación Sur Sistemas",
+      "status": "needs-review"
+    },
+    {
+      "id": "opp-dotnet-gap",
+      "version": 1,
+      "source": "linkedin-alert",
+      "sourceKind": "automated-alert",
+      "originalText": "Puesto: Backend .NET Junior\nEmpresa: Faro Azul Tecnología\nRequisitos excluyentes: C#, ASP.NET Core, Docker e inglés B2.",
+      "publishedAt": "3 hours ago",
+      "capturedAt": "2026-07-14T12:00:00.000Z",
+      "company": "Faro Azul Tecnología",
+      "status": "new"
+    },
+    {
+      "id": "opp-systems",
+      "version": 1,
+      "source": "contact",
+      "sourceKind": "direct-contact",
+      "originalText": "Buscamos Analista de Sistemas Trainee para Bosque Lógico. Tareas: análisis de procesos, requerimientos y soporte de aplicaciones.",
+      "publishedAt": "today",
+      "capturedAt": "2026-07-14T12:00:00.000Z",
+      "company": "Bosque Lógico",
+      "status": "shortlisted"
+    },
+    {
+      "id": "opp-application",
+      "version": 1,
+      "source": "hiringroom",
+      "sourceKind": "formal-offer",
+      "sourceUrl": "https://apply.example.invalid/jobs/fullstack-303",
+      "applicationUrl": "https://apply.example.invalid/jobs/fullstack-303",
+      "originalText": "Vacante: Full Stack Junior\nEmpresa: Circuito Abierto Studio\nRequisitos: React, TypeScript, REST API y .NET.\nAplicar en https://apply.example.invalid/jobs/fullstack-303",
+      "publishedAt": "2026-07-13",
+      "capturedAt": "2026-07-14T12:00:00.000Z",
+      "company": "Circuito Abierto Studio",
+      "status": "ready"
+    }
+  ],
+  "searchProfiles": [],
+  "followedSources": [],
+  "history": [],
+  "settings": {
+    "autosaveDelayMs": 650,
+    "captureDelimiter": "---",
+    "recentDays": 7,
+    "connectionMessageLimit": 300,
+    "priorityWeights": {}
+  },
+  "lastBackupAt": ""
+}

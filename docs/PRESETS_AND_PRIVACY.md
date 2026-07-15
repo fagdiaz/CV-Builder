@@ -4,6 +4,10 @@
 
 Cada postulación puede tener una versión distinta sin duplicar componentes ni publicar información personal. Los datos reales se almacenan en `presets.local/` y en el `localStorage` del navegador.
 
+Los workspaces del asistente de LinkedIn siguen el mismo principio y se almacenan en `linkedin.local/` o en claves de `localStorage` específicas. No se mezclan con `CVData` ni modifican presets privados.
+
+Los workspaces de Oportunidades viven en `opportunities.local/` o en sus claves de navegador. Un borrador de CV mantiene una copia del CV base y nunca lo sobrescribe; solo una acción explícita crea una nueva variante privada.
+
 ## Protección En Git
 
 `.gitignore` aplica estas reglas:
@@ -21,6 +25,26 @@ git check-ignore -v presets.local\mi-postulacion.json
 ```
 
 Nunca uses `git add -f` para incorporar un preset real.
+
+Para LinkedIn se aplican reglas equivalentes:
+
+```gitignore
+!linkedin.local/
+linkedin.local/*
+!linkedin.local/.gitkeep
+```
+
+Verifica con `git check-ignore -v linkedin.local\mi-perfil.json`. La fixture publicable es [`../examples/linkedin-workspace.example.json`](../examples/linkedin-workspace.example.json).
+
+Oportunidades aplica las mismas reglas:
+
+```gitignore
+!opportunities.local/
+opportunities.local/*
+!opportunities.local/.gitkeep
+```
+
+La fixture publicable es [`../examples/opportunity-workspace.example.json`](../examples/opportunity-workspace.example.json).
 
 ## Formato
 
@@ -81,15 +105,21 @@ Usa los JSON como fuente durable. La biblioteca del navegador es una comodidad o
 
 ## Carga Segura
 
-`scripts/localPresetsPlugin.ts`:
+Los plugins de presets, LinkedIn y Oportunidades delegan la política común en `scripts/localJsonFiles.ts`:
 
 - solo admite `GET`;
-- rechaza conexiones que no provengan de loopback;
-- limita cada archivo a 8 MiB;
+- exige conexión loopback y un `Host` local válido;
+- rechaza `Origin` diferente y solicitudes marcadas como cross-site;
+- resuelve rutas reales, comprueba contención y rechaza symlinks o directorios;
+- limita cantidad y tamaño antes de leer, y vuelve a limitar los bytes leídos;
 - ignora JSON inválidos;
-- responde con `Cache-Control: no-store`.
+- responde como JSON con `Cache-Control: no-store`, `nosniff` y sin CORS.
 
 El frontend vuelve a sanitizar cada preset. Ningún archivo privado se importa desde TypeScript ni se copia al build.
+
+Presets limita cada archivo a 8 MiB; LinkedIn, a 2 MiB; Oportunidades, a 4 MiB. Admiten hasta 50 archivos y los ordenan de forma determinista. No existe endpoint de escritura: los backups se descargan desde el navegador y el usuario decide si los mueve al directorio privado.
+
+Los workspaces importados eliminan campos desconocidos, validan URLs, tamaños, cantidades e IDs únicos y pasan por migración de esquema. Un lote inválido no se importa parcialmente; los IDs existentes requieren elegir reemplazar, importar como copia, omitir o cancelar. El contenido se muestra como texto, sin HTML ejecutable. La URL de perfil exige HTTPS, sin credenciales ni puerto y un host exacto de LinkedIn; los recursos permiten HTTPS global o HTTP solo en loopback y rechazan esquemas ejecutables.
 
 ## Reglas ATS Por Variante
 

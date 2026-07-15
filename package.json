@@ -14,9 +14,12 @@
     "preview": "vite preview",
     "analyze:ats": "node scripts/analyzeAtsPdf.mjs",
     "export:preset": "node scripts/exportPresetPdf.mjs",
-    "test:pdf": "node --test tests/ats-pdf.test.mjs"
+    "test:pdf": "node --test tests/ats-pdf.test.mjs",
+    "test:linkedin": "node --test tests/linkedin.test.mjs",
+    "test:opportunities": "node --test tests/opportunities.test.mjs"
   },
   "dependencies": {
+    "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-to-print": "^3.3.0"
